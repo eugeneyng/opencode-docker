@@ -14,6 +14,8 @@ services:
     image: opencode-docker
     networks:
       - default
+    # The port is intentionally not published; reach the service through your
+    # reverse proxy on the shared `default` network (see README.MD).
     # ports:
     #   - 4096:4096
     restart: unless-stopped
