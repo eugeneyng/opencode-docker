@@ -1,0 +1,27 @@
+services:
+  opencode:
+    build: .
+    container_name: opencode-docker
+    environment:
+      - OPENCODE_SERVER_PASSWORD=opencode
+      - OPENCODE_SERVER_USERNAME=opencode
+      # - OPENROUTER_API_KEY=
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:4096/global/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    image: opencode-docker
+    networks:
+      - default
+    # ports:
+    #   - 4096:4096
+    restart: unless-stopped
+    volumes:
+      - ./data:/home/opencode
+      - ./workspace:/workspace
+
+networks:
+  default:
+    name: default
+    external: true
