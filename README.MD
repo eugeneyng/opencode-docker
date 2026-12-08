@@ -1,20 +1,15 @@
 # opencode-docker
 
-A minimal [OpenCode](https://opencode.ai) container that serves the Web UI so you
-can connect from a browser or the mobile client. It is designed to run behind a
-reverse proxy (e.g. Nginx Proxy Manager) rather than exposing its port directly.
-It bundles common language runtimes (Go, Node.js, Python) and runs as a non-root
-user.
+A minimal [OpenCode](https://opencode.ai) container that serves the Web UI so you can connect from a browser or the mobile client. It is designed to run behind a reverse proxy (e.g. Nginx Proxy Manager) rather than exposing its port directly. It bundles common language runtimes (Go, Node.js, Python) and runs as a non-root user.
 
 ## Requirements
 
 - Docker with the Compose plugin (`docker compose`)
-- A Docker network named `default` (the compose file references it as external),
-  shared with your reverse proxy
+- A Docker network shared with your reverse proxy
 
 Create the network once if it does not already exist:
 
-```bash
+```
 docker network create default
 ```
 
@@ -24,9 +19,12 @@ Environment variables are set in `compose.yml`:
 
 | Variable                   | Description                             | Default    |
 | -------------------------- | --------------------------------------- | ---------- |
-| `OPENCODE_SERVER_USERNAME` | Username for the Web UI / API           | `opencode` |
+| `GH_TOKEN`                 | Token for the GitHub CLI (`gh`)         | –          |
 | `OPENCODE_SERVER_PASSWORD` | Password for the Web UI / API           | `opencode` |
+| `OPENCODE_SERVER_USERNAME` | Username for the Web UI / API           | `opencode` |
 | `OPENROUTER_API_KEY`       | Optional OpenRouter API key (commented) | –          |
+
+Values are read from your shell environment or a `.env` file placed next to `compose.yml` (Compose loads it automatically), so secrets need not be committed.
 
 **Change the default credentials before exposing the service.**
 
@@ -38,16 +36,7 @@ Build the image and start the container:
 docker compose up -d --build
 ```
 
-Check the logs:
-
-```bash
-docker compose logs -f
-```
-
-The server listens on port `4096` inside the container. It intentionally does
-**not** publish that port to the host — the service is meant to sit behind a
-reverse proxy such as [Nginx Proxy Manager](https://nginxproxymanager.com), so
-keep the `ports` section in `compose.yml` commented out.
+The server listens on port `4096` inside the container. It intentionally does **not** publish that port to the host — the service is meant to sit behind a reverse proxy such as [Nginx Proxy Manager](https://nginxproxymanager.com), so keep the `ports` section in `compose.yml` commented out.
 
 ### Reverse proxy
 
@@ -59,13 +48,11 @@ keep the `ports` section in `compose.yml` commented out.
 3. Enable **Websockets Support**, then attach your domain and SSL certificate
    as usual in the proxy's UI.
 
-Because the proxy and OpenCode share the `default` network, the container name
-resolves directly and no host port needs to be exposed. Log in to the Web UI
-with the username and password from the environment above.
+Because the proxy and OpenCode share the `default` network, the container name resolves directly and no host port needs to be exposed. Log in to the Web UI with the username and password from the environment above.
 
 Stop the container:
 
-```bash
+```
 docker compose down
 ```
 
@@ -80,11 +67,9 @@ Both directories are created on first run if missing.
 
 ## Notes
 
-- The container runs as user `opencode` (UID `1000`), matching the default
-  Docker host user. If your host UID differs, adjust the `useradd -u` value in
-  the `Dockerfile`.
-- The `opencode` user has passwordless `sudo` for `apt`/`apt-get` only, so you
-  can install packages with `docker compose exec opencode sudo apt-get install ...`.
+- The container runs as user `opencode` (UID `1000`), matching the default Docker host user. If your host UID differs, adjust the `useradd -u` value in the `Dockerfile`.
+- The `opencode` user has passwordless `sudo` for `apt`/`apt-get` only, so you can install packages with `docker compose exec opencode sudo apt-get install ...`.
 - The healthcheck polls `http://127.0.0.1:4096/global/health`.
+- The GitHub CLI (`gh`) is preinstalled and authenticates from `GH_TOKEN`; its config persists in `./data/.config/gh`.
 - To update OpenCode, rebuild the image:
   `docker compose build --no-cache && docker compose up -d`.
