@@ -20,7 +20,7 @@ Prebuilt multi-arch (`linux/amd64`, `linux/arm64`) images are published to both 
 | Registry   | Image                               |
 | ---------- | ----------------------------------- |
 | GHCR       | `ghcr.io/eugeneyng/opencode-docker` |
-| Docker Hub | `eugeneyng/opencode-docker`         |
+| Docker Hub | `squeegene/opencode-docker`         |
 
 Tags:
 
