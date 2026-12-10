@@ -1,6 +1,5 @@
 services:
   opencode:
-    build: .
     container_name: opencode-docker
     environment:
       - GH_TOKEN=${GH_TOKEN:-}
@@ -12,7 +11,10 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-    image: opencode-docker
+    image: ghcr.io/eugeneyng/opencode-docker:latest
+    # To build the image locally instead of pulling, replace the `image:` line
+    # above with:
+    # build: .
     networks:
       - default
     # The port is intentionally not published; reach the service through your

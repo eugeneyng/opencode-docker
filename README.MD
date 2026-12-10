@@ -1,6 +1,6 @@
 # opencode-docker
 
-A minimal [OpenCode](https://opencode.ai) container that serves the Web UI so you can connect from a browser or the mobile client. It is designed to run behind a reverse proxy (e.g. Nginx Proxy Manager) rather than exposing its port directly. It bundles common language runtimes (Go, Node.js, Python) and runs as a non-root user.
+A minimal [OpenCode](https://opencode.ai) container that serves the Web UI so you can connect from a browser or the mobile client. It is designed to run behind a reverse proxy (e.g. Nginx Proxy Manager) rather than exposing its port directly. It bundles common language runtimes (Go, Node.js, Python) and runs as a non-root user. Prebuilt images are published to GHCR and Docker Hub (see [Images](#images)).
 
 ## Requirements
 
@@ -11,6 +11,30 @@ Create the network once if it does not already exist:
 
 ```
 docker network create default
+```
+
+## Images
+
+Prebuilt multi-arch (`linux/amd64`, `linux/arm64`) images are published to both registries on every push to `main`, on `v*` tags, and weekly:
+
+| Registry   | Image                               |
+| ---------- | ----------------------------------- |
+| GHCR       | `ghcr.io/eugeneyng/opencode-docker` |
+| Docker Hub | `eugeneyng/opencode-docker`         |
+
+Tags:
+
+| Tag               | When                                               |
+| ----------------- | -------------------------------------------------- |
+| `latest`          | Pushes to `main` (and manual or scheduled runs)    |
+| `main`            | Pushes to `main`                                   |
+| `sha-<short-sha>` | Every build, pinned to a commit                    |
+| `X.Y.Z`, `X.Y`    | When you push a `vX.Y.Z` git tag                   |
+
+To update an existing deployment:
+
+```bash
+docker compose pull && docker compose up -d
 ```
 
 ## Configuration
@@ -30,7 +54,16 @@ Values are read from your shell environment or a `.env` file placed next to `com
 
 ## Usage
 
-Build the image and start the container:
+Pull the published image and start the container:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+### Building locally
+
+To build from the local `Dockerfile` instead of pulling, replace the `image:` line in `compose.yml` with `build: .` (the file contains a comment showing the swap), then:
 
 ```bash
 docker compose up -d --build
@@ -71,5 +104,6 @@ Both directories are created on first run if missing.
 - The `opencode` user has passwordless `sudo` for `apt`/`apt-get` only, so you can install packages with `docker compose exec opencode sudo apt-get install ...`.
 - The healthcheck polls `http://127.0.0.1:4096/global/health`.
 - The GitHub CLI (`gh`) is preinstalled and authenticates from `GH_TOKEN`; its config persists in `./data/.config/gh`.
-- To update OpenCode, rebuild the image:
-  `docker compose build --no-cache && docker compose up -d`.
+- To update OpenCode, pull the latest image:
+  `docker compose pull && docker compose up -d`. Images are rebuilt on every push to `main` and weekly, so they pick up the current OpenCode release at build time. To rebuild locally, switch `compose.yml` to `build: .` and run `docker compose build --no-cache`.
+- Images are published by `.github/workflows/docker-publish.yml`, which authenticates to GHCR with the built-in `GITHUB_TOKEN` and to Docker Hub with a `DOCKERHUB_USERNAME` repository variable plus a `DOCKERHUB_TOKEN` secret.
