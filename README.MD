@@ -104,6 +104,7 @@ Both directories are created on first run if missing.
 - The `opencode` user has passwordless `sudo` for `apt`/`apt-get` only, so you can install packages with `docker compose exec opencode sudo apt-get install ...`.
 - The healthcheck polls `http://127.0.0.1:4096/global/health`.
 - The GitHub CLI (`gh`) is preinstalled and authenticates from `GH_TOKEN`; its config persists in `./data/.config/gh`.
-- To update OpenCode, pull the latest image:
-  `docker compose pull && docker compose up -d`. Images are rebuilt on every push to `main` and weekly, so they pick up the current OpenCode release at build time. To rebuild locally, switch `compose.yml` to `build: .` and run `docker compose build --no-cache`.
+- [Claude Code](https://code.claude.com/docs) (`claude`) is preinstalled. Run `docker compose exec opencode claude` once to log in; its login and settings persist in `./data`. Its auto-updater is disabled, so updates come from the image.
+- To update OpenCode and Claude Code, pull the latest image:
+  `docker compose pull && docker compose up -d`. Images are rebuilt on every push to `main` and weekly. The weekly build skips the build cache, so it always picks up the current releases; other builds may reuse cached versions. To rebuild locally, switch `compose.yml` to `build: .` and run `docker compose build --no-cache`.
 - Images are published by `.github/workflows/docker-publish.yml`, which authenticates to GHCR with the built-in `GITHUB_TOKEN` and to Docker Hub with a `DOCKERHUB_USERNAME` repository variable plus a `DOCKERHUB_TOKEN` secret.
